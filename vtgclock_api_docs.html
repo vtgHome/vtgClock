@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Документация API — vtgClock (ESP32-C3)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #2b3442;
+    --muted: #5a6678;
+    --accent: #3b82f6;
+    --accent-dark: #2563eb;
+    --border: #e2e8f0;
+    --code-bg: #1e2430;
+    --code-text: #e2e8f0;
+    --get: #10b981;
+    --post: #f59e0b;
+    --mqtt: #8b5cf6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.55;
+  }
+  header {
+    background: #1e2430;
+    color: #fff;
+    padding: 28px 24px;
+    border-bottom: 4px solid var(--accent);
+  }
+  header .wrap { max-width: 1020px; margin: 0 auto; }
+  header h1 { margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0; color: #94a3b8; font-size: 14px; }
+  .container {
+    max-width: 1020px;
+    margin: 24px auto;
+    padding: 0 16px 48px;
+  }
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 6px rgba(15,23,42,.04);
+  }
+  .toc h2 { margin: 0 0 10px; font-size: 16px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .toc ul { margin: 0; padding-left: 18px; columns: 2; }
+  .toc li { margin-bottom: 4px; }
+  .toc a { color: var(--accent-dark); text-decoration: none; font-weight: 500; }
+  .toc a:hover { text-decoration: underline; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 6px rgba(15,23,42,.04);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .endpoint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 8px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: .4px;
+  }
+  .badge.get { background: var(--get); }
+  .badge.post { background: var(--post); }
+  .badge.mqtt { background: var(--mqtt); }
+  .path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 15px;
+    font-weight: 600;
+    background: #eef2f6;
+    padding: 3px 8px;
+    border-radius: 6px;
+    color: #0f172a;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 10px 0 14px;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #eef2f6;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  pre code { background: transparent; padding: 0; color: inherit; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { background: #f8fafc; font-weight: 600; color: var(--muted); }
+  .note {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin: 12px 0;
+  }
+  @media (max-width: 680px) {
+    .toc ul { columns: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>vtgClock — Справочник HTTP &amp; MQTT API</h1>
+    <p>Прошивка ESP32-C3 (32×8 WS2812B) · Версия 2026.11.9 · Примеры запросов cURL, JSON и Home Assistant</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="toc">
+    <h2>Содержание</h2>
+    <ul>
+      <li><a href="#sec-status">1. Статус, время, погода и логи (GET)</a></li>
+      <li><a href="#sec-cmd">2. Выполнение команд (/api и /api/batch)</a></li>
+      <li><a href="#sec-commands-list">3. Полный список команд управления</a></li>
+      <li><a href="#sec-message">4. Вывод бегущих сообщений и иконок (/api/message)</a></li>
+      <li><a href="#sec-weather">5. Передача внешней погоды (/api/weather)</a></li>
+      <li><a href="#sec-melodies">6. Управление мелодиями (/api/melodies)</a></li>
+      <li><a href="#sec-ota">7. Обновление прошивки и поиск в сети</a></li>
+      <li><a href="#sec-mqtt">8. Интеграция по MQTT и Home Assistant</a></li>
+    </ul>
+  </div>
+
+  <!-- 1. СТАТУС И ЧТЕНИЕ ДАННЫХ -->
+  <div class="card" id="sec-status">
+    <h2>1. Получение состояния устройства (GET)</h2>
+    <p>Базовый адрес устройства в локальной сети: <code>http://&lt;IP_ЧАСОВ&gt;</code> или <code>http://vtgClock.local</code>.</p>
+
+    <div class="endpoint">
+      <span class="badge get">GET</span>
+      <span class="path">/api/status</span>
+      <span>Полный JSON со всеми настройками, состоянием датчиков, погоды и праздников.</span>
+    </div>
+    <pre><code>curl -s http://192.168.1.50/api/status | jq .</code></pre>
+    <pre><code>{
+  "fw_version": "2026.11.9",
+  "hostname": "vtgClock",
+  "ip": "192.168.1.50",
+  "brightness": 15,
+  "brightness_mode": "sensor",
+  "is_night": false,
+  "current_face": 0,
+  "sensor_ok": true,
+  "sensor_type": "BME280",
+  "sensor_temp": 23.4,
+  "sensor_hum": 45,
+  "sensor_press": 1008.2,
+  "holiday_valid": true,
+  "holidays": ["День программиста"],
+  "alarm_enabled": true,
+  "alarm_time": "07:30"
+}</code></pre>
+
+    <div class="endpoint">
+      <span class="badge get">GET</span>
+      <span class="path">/api/time</span>
+      <span>Текущее Unix-время и смещение часового пояса в минутах.</span>
+    </div>
+    <pre><code>curl -s http://192.168.1.50/api/time
+# Ответ: {"ts":1795965600,"tz_min":180,"valid":true}</code></pre>
+
+    <div class="endpoint">
+      <span class="badge get">GET</span>
+      <span class="path">/api/weather</span>
+      <span>Актуальные данные о погоде, код иконки и возраст кэша.</span>
+    </div>
+    <pre><code>curl -s http://192.168.1.50/api/weather
+# Ответ: {"valid":true,"city":"Казань","temp_c":-3.5,"humidity":82,"desc_ru":"Небольшой снег","icon":"snow","age_s":120}</code></pre>
+
+    <div class="endpoint">
+      <span class="badge get">GET</span>
+      <span class="path">/api/logs</span>
+      <span>Массив последних 20 событий из системного журнала часов.</span>
+    </div>
+    <pre><code>curl -s http://192.168.1.50/api/logs</code></pre>
+  </div>
+
+  <!-- 2. ВЫПОЛНЕНИЕ КОМАНД -->
+  <div class="card" id="sec-cmd">
+    <h2>2. Выполнение одиночных и пакетных команд</h2>
+
+    <div class="endpoint">
+      <span class="badge get">GET</span>
+      <span class="path">/api?command=&lt;КОМАНДА&gt;</span>
+      <span>Отправка одной команды управления.</span>
+    </div>
+    <pre><code># Установить ручную яркость 40
+curl "http://192.168.1.50/api?command=MANUAL_BRIGHTNESS:40"
+
+# Принудительно показать экран «Погода» (индекс 3) на 30 секунд
+curl "http://192.168.1.50/api?command=FACE_SHOW:3:30"</code></pre>
+
+    <div class="endpoint">
+      <span class="badge post">POST</span>
+      <span class="path">/api/batch</span>
+      <span>Пакетное выполнение нескольких команд за один запрос (по одной команде на строку).</span>
+    </div>
+    <pre><code>curl -X POST http://192.168.1.50/api/batch   -H "Content-Type: text/plain"   --data-binary $'BRIGHT_MODE:manual
+MANUAL_BRIGHTNESS:80
+ALARM_ENABLE:1
+ALARM_TIME:08:15'</code></pre>
+  </div>
+
+  <!-- 3. ТАБЛИЦА КОМАНД -->
+  <div class="card" id="sec-commands-list">
+    <h2>3. Справочник команд (<code>/api?command=...</code> и MQTT)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:34%">Команда</th>
+          <th>Описание и допустимые значения</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>REBOOT</code></td><td>Перезагрузка устройства через 1.5 сек.</td></tr>
+        <tr><td><code>FACTORY_RESET</code></td><td>Сброс настроек с сохранением Wi-Fi.</td></tr>
+        <tr><td><code>FACTORY_RESET_ALL</code></td><td>Полный сброс настроек и данных Wi-Fi.</td></tr>
+        <tr><td><code>NTP_SYNC</code> / <code>WEATHER_REFRESH</code> / <code>HOLIDAY_REFRESH</code></td><td>Принудительная синхронизация времени, погоды или пересчёт праздников.</td></tr>
+        <tr><td><code>BRIGHT_MODE:sensor|schedule|manual</code></td><td>Режим яркости: по фоторезистору, по расписанию или вручную.</td></tr>
+        <tr><td><code>BRIGHTNESS:1..255</code></td><td>Мгновенное изменение текущей яркости (без сохранения во flash).</td></tr>
+        <tr><td><code>MANUAL_BRIGHTNESS:1..255</code><br><code>NIGHT_BRIGHTNESS:1..255</code><br><code>MIN_BRIGHTNESS:1..255</code><br><code>MAX_BRIGHTNESS:1..255</code></td><td>Настройка уровней яркости (с сохранением).</td></tr>
+        <tr><td><code>NIGHT_START:0..23</code> / <code>NIGHT_END:0..23</code></td><td>Час начала и окончания ночного режима.</td></tr>
+        <tr><td><code>LDR_INFLUENCE:0..100</code><br><code>LDR_MULTIPLIER:0.1..5.0</code></td><td>Степень влияния датчика света (%) и множитель АЦП.</td></tr>
+        <tr><td><code>FACES:&lt;маска&gt;</code> / <code>NIGHT_FACES:&lt;маска&gt;</code></td><td>Битовая маска активных экранов днём и ночью (биты 0..7).<br>0: Большие, 1: Дата, 2: Тетрис, 3: Погода, 4: Классика, 5: Праздники, 6: Погода-строка, 7: Датчик.</td></tr>
+        <tr><td><code>FACE_SHOW:&lt;id&gt;:&lt;сек&gt;</code></td><td>Временно переключить на экран <code>0..7</code> на <code>5..600</code> секунд.</td></tr>
+        <tr><td><code>FACE_SECONDS:3..120</code></td><td>Время показа каждого экрана в ротации (сек).</td></tr>
+        <tr><td><code>SCROLL_LOOPS:0..10</code></td><td>Количество прокруток бегущей строки до смены экрана (<code>0</code> — по таймеру).</td></tr>
+        <tr><td><code>TRANSITION:0..12</code><br><code>TRANSITION_MS:200..3000</code><br><code>TRANSITION_TEST</code></td><td>Эффект перехода (0 — нет, 1..11 — эффекты, 12 — случайный), длительность (мс) и тест.</td></tr>
+        <tr><td><code>FACE_COLOR:&lt;id&gt;:&lt;mode&gt;:&lt;RRGGBB&gt;:&lt;spd&gt;</code></td><td>Цвет элемента <code>0..9</code>. Режим: <code>0</code> — статичный, <code>1</code> — динамика, <code>2</code> — радуга. Скорость <code>0..20</code>.</td></tr>
+        <tr><td><code>CLASSIC_SEC:0|1</code><br><code>WEEKEND_MASK:0..127</code><br><code>TETRIS_SPEED:1..10</code></td><td>Секунды в классике, битовая маска выходных (Пн=1 .. Вс=64), скорость тетриса.</td></tr>
+        <tr><td><code>BUZZER_VOLUME:0..100</code><br><code>MELODY_PLAY:1..3</code> / <code>MELODY_STOP</code></td><td>Громкость зуммера (%), запуск мелодии из слота 1..3, остановка звука.</td></tr>
+        <tr><td><code>CHIME_ENABLE:0|1</code><br><code>ALARM_ENABLE:0|1</code><br><code>ALARM_TIME:HH:MM</code><br><code>ALARM_MELODY:0..2</code></td><td>Ежечасный сигнал, включение будильника, время и слот мелодии (<code>0..2</code>).</td></tr>
+        <tr><td><code>TIMEZONE:&lt;часы&gt;</code> / <code>NTP:&lt;хост&gt;</code></td><td>Часовой пояс (например, <code>3</code> или <code>5.5</code>) и сервер времени.</td></tr>
+        <tr><td><code>SENSOR_TYPE:0..4</code><br><code>SENSOR_TEMP_OFF:-10..10</code><br><code>SENSOR_HUM_OFF:-20..20</code><br><code>SENSOR_PRESS_OFF:-30..30</code></td><td>Тип датчика (0: Нет, 1: BME280, 2: BMP280, 3: AHT20+BMP280, 4: Авто) и калибровочные поправки.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 4. СООБЩЕНИЯ НА МАТРИЦУ -->
+  <div class="card" id="sec-message">
+    <h2>4. Вывод уведомлений на экран (<code>/api/message</code>)</h2>
+    <p>Позволяет вывести поверх текущих экранов бегущую или статичную строку, стандартную или пользовательскую пиксельную иконку (включая анимацию до 32 кадров) и проиграть мелодию.</p>
+
+    <div class="endpoint">
+      <span class="badge post">POST</span>
+      <span class="path">/api/message</span>
+      <span>Отправка уведомления в формате JSON.</span>
+    </div>
+    <pre><code>curl -X POST http://192.168.1.50/api/message   -H "Content-Type: application/json"   -d '{
+    "text": "Пора на встречу!",
+    "icon": "sun",
+    "color": "#00FF88",
+    "scroll": true,
+    "ttl": 30,
+    "melody": 0
+  }'</code></pre>
+
+    <p><strong>Пример с пользовательской анимацией (2 кадра 8×8) и RTTTL-мелодией:</strong></p>
+    <pre><code>curl -X POST http://192.168.1.50/api/message   -H "Content-Type: application/json"   -d '{
+    "text": "Готово",
+    "ttl": 20,
+    "frame_ms": 300,
+    "melody": "Ping:d=16,o=6,b=180:c,e,g",
+    "icon": [
+      [
+        ["#000000","#000000","#00FF00","#00FF00","#00FF00","#00FF00","#000000","#000000"],
+        ["#000000","#00FF00","#000000","#000000","#000000","#000000","#00FF00","#000000"],
+        ["#00FF00","#000000","#00FF00","#000000","#000000","#00FF00","#000000","#00FF00"],
+        ["#00FF00","#000000","#000000","#000000","#000000","#000000","#000000","#00FF00"],
+        ["#00FF00","#000000","#00FF00","#000000","#000000","#00FF00","#000000","#00FF00"],
+        ["#00FF00","#000000","#000000","#00FF00","#00FF00","#000000","#000000","#00FF00"],
+        ["#000000","#00FF00","#000000","#000000","#000000","#000000","#00FF00","#000000"],
+        ["#000000","#000000","#00FF00","#00FF00","#00FF00","#00FF00","#000000","#000000"]
+      ]
+    ]
+  }'</code></pre>
+
+    <p><strong>Досрочная отмена активного сообщения:</strong></p>
+    <pre><code>curl -X POST http://192.168.1.50/api/message   -H "Content-Type: application/json"   -d '{"cancel": true}'</code></pre>
+
+    <div class="endpoint">
+      <span class="badge get">GET</span>
+      <span class="path">/api/message</span>
+      <span>Проверка, показывается ли сейчас сообщение и сколько секунд осталось.</span>
+    </div>
+    <pre><code>curl -s http://192.168.1.50/api/message
+# Ответ: {"active":true,"text":"Пора на встречу!","ttl_left":18}</code></pre>
+  </div>
+
+  <!-- 5. ВНЕШНЯЯ ПОГОДА -->
+  <div class="card" id="sec-weather">
+    <h2>5. Передача погоды из внешней системы</h2>
+    <p>Используется, когда в настройках выбран провайдер погоды <strong>«Внешняя система (HTTP / MQTT)»</strong> (<code>WEATHER_PROV:5</code>).</p>
+
+    <div class="endpoint">
+      <span class="badge post">POST</span>
+      <span class="path">/api/weather</span>
+      <span>Передача погодных данных в формате JSON (поле <code>temp</code> обязательно).</span>
+    </div>
+    <pre><code>curl -X POST http://192.168.1.50/api/weather   -H "Content-Type: application/json"   -d '{
+    "temp": -6.5,
+    "feels_like": -10,
+    "hum": 84,
+    "wind": 4.2,
+    "wind_dir": "СЗ",
+    "press": 756,
+    "icon": "snow",
+    "desc": "Небольшой снег",
+    "city": "Казань",
+    "moon": "waxing_crescent"
+  }'</code></pre>
+
+    <div class="endpoint">
+      <span class="badge get">GET</span>
+      <span class="path">/api/weather/set</span>
+      <span>Упрощённая передача погоды через параметры URL.</span>
+    </div>
+    <pre><code>curl "http://192.168.1.50/api/weather/set?temp=18.5&hum=55&wind=2.1&press=752&icon=partly&desc=Малооблачно"</code></pre>
+
+    <div class="note">
+      <strong>Допустимые значения поля <code>icon</code>:</strong>
+      <code>sun</code>, <code>partly</code>, <code>cloud</code>, <code>fog</code>, <code>rain</code>, <code>heavy_rain</code>, <code>sleet</code>, <code>snow</code>, <code>blizzard</code>, <code>thunder</code>, <code>thunder_rain</code>, <code>dust</code>, <code>unknown</code>.<br>
+      <strong>Поле <code>moon</code>:</strong> строка Home Assistant (<code>new_moon</code>, <code>waxing_crescent</code>, <code>first_quarter</code>, <code>waxing_gibbous</code>, <code>full_moon</code>, <code>waning_gibbous</code>, <code>last_quarter</code>, <code>waning_crescent</code>), дробь <code>0.0..1.0</code> или индекс кадра <code>0..7</code>.
+    </div>
+  </div>
+
+  <!-- 6. МЕЛОДИИ -->
+  <div class="card" id="sec-melodies">
+    <h2>6. Управление мелодиями (RTTTL)</h2>
+
+    <div class="endpoint">
+      <span class="badge get">GET</span>
+      <span class="path">/api/melodies</span>
+      <span>Получение списка всех 3 сохранённых мелодий и текущей громкости.</span>
+    </div>
+    <pre><code>curl -s http://192.168.1.50/api/melodies</code></pre>
+
+    <div class="endpoint">
+      <span class="badge post">POST</span>
+      <span class="path">/api/melodies/save</span>
+      <span>Сохранение мелодии в слот <code>id</code> (<code>1</code>, <code>2</code> или <code>3</code>).</span>
+    </div>
+    <pre><code>curl -X POST http://192.168.1.50/api/melodies/save   -d "id=1"   --data-urlencode "name=Nokia"   --data-urlencode "rtttl=Nokia:d=4,o=5,b=225:8e6,8d6,f#,g#,8c#6,8b,d,e,8b,8a,c#,e,2a"</code></pre>
+  </div>
+
+  <!-- 7. OTA И ПОИСК -->
+  <div class="card" id="sec-ota">
+    <h2>7. Обновление прошивки (OTA) и автопоиск</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:12%">Метод</th>
+          <th style="width:30%">Эндпоинт</th>
+          <th>Назначение</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="badge get">GET</span></td><td><code>/api/discover</code></td><td>JSON-визитка устройства (имя, IP, MAC, версия прошивки). Также отвечает по UDP-порту <code>4210</code> на пакет <code>VTGCLOCK_DISCOVER</code>.</td></tr>
+        <tr><td><span class="badge get">GET</span></td><td><code>/api/ota/check</code></td><td>Проверка наличия новой прошивки в репозитории GitHub.</td></tr>
+        <tr><td><span class="badge get">GET</span></td><td><code>/api/ota/remote</code></td><td>Запуск фонового скачивания и установки обновления из интернета.</td></tr>
+        <tr><td><span class="badge get">GET</span></td><td><code>/api/ota/progress</code></td><td>Статус удалённого обновления: <code>state</code> (0=ожидание, 1=загрузка, 2=ОК, 3=ошибка) и <code>progress</code> (%).</td></tr>
+        <tr><td><span class="badge post">POST</span></td><td><code>/api/ota/update</code></td><td>Прямая загрузка бинарного файла <code>.bin</code> в теле запроса.</td></tr>
+      </tbody>
+    </table>
+    <pre><code># Загрузка скомпилированной прошивки vtgClock.bin по HTTP
+curl -X POST http://192.168.1.50/api/ota/update --data-binary @vtgClock.bin</code></pre>
+  </div>
+
+  <!-- 8. MQTT -->
+  <div class="card" id="sec-mqtt">
+    <h2>8. Интеграция по MQTT и Home Assistant</h2>
+    <p>По умолчанию префикс топиков — <code>clock</code> (настраивается в веб-интерфейсе).</p>
+
+    <div class="endpoint">
+      <span class="badge mqtt">SUB</span>
+      <span class="path">clock/state</span>
+      <span>JSON со статусом устройства (публикуется каждые 30 сек и при изменениях).</span>
+    </div>
+    <div class="endpoint">
+      <span class="badge mqtt">SUB</span>
+      <span class="path">clock/availability</span>
+      <span>Статус подключения: <code>online</code> или <code>offline</code> (LWT).</span>
+    </div>
+    <div class="endpoint">
+      <span class="badge mqtt">PUB</span>
+      <span class="path">clock/set</span>
+      <span>Топик управления. Принимает текстовые команды (например, <code>ALARM_ENABLE:1</code>) или JSON.</span>
+    </div>
+    <div class="endpoint">
+      <span class="badge mqtt">PUB</span>
+      <span class="path">clock/weather</span>
+      <span>Топик для передачи внешней погоды (формат идентичен <code>POST /api/weather</code>).</span>
+    </div>
+
+    <p><strong>Пример автоматизации Home Assistant для отправки погоды и фазы луны:</strong></p>
+    <pre><code>service: mqtt.publish
+data:
+  topic: clock/weather
+  payload: &gt;
+    {
+      "temp": {{ state_attr('weather.forecast_home', 'temperature') }},
+      "hum": {{ state_attr('weather.forecast_home', 'humidity') }},
+      "wind": {{ (state_attr('weather.forecast_home', 'wind_speed') | float(0) / 3.6) | round(1) }},
+      "press": {{ (state_attr('weather.forecast_home', 'pressure') | float(0) * 0.750062) | round(0) }},
+      "icon": "{{ states('weather.forecast_home') }}",
+      "moon": "{{ states('sensor.moon_phase') }}"
+    }</code></pre>
+
+    <p><strong>Пример отправки уведомления через MQTT (<code>clock/set</code>):</strong></p>
+    <pre><code>service: mqtt.publish
+data:
+  topic: clock/set
+  payload: '{"message": {"text": "Стиральная машина закончила!", "icon": "sun", "ttl": 60, "melody": 1}}'</code></pre>
+  </div>
+
+</div>
+</body>
+</html>
