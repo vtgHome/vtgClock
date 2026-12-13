@@ -1,0 +1,66 @@
+alias: Отправка погоды на vtgClock (MQTT)
+description: Публикует текущую погоду в топик vtgClock/weather
+triggers:
+  - trigger: state
+    entity_id:
+      - weather.forecast_home_assistant
+  - trigger: time_pattern
+    minutes: /15
+actions:
+  - action: mqtt.publish
+    data:
+      topic: vtgClock/weather
+      retain: true
+      payload: >
+        {% set w = 'weather.forecast_home_assistant' %} {% set cond = states(w)
+        %} {% set temp = state_attr(w, 'temperature') | float(0) %} {% set feels
+        = state_attr(w, 'apparent_temperature') %} {% set wind_ms =
+        (state_attr(w, 'wind_speed') | float(0) / 3.6) | round(1) %} {% set
+        icon_map = {
+          'clear-night': 'sun',
+          'sunny': 'sun',
+          'partlycloudy': 'partly',
+          'cloudy': 'cloud',
+          'fog': 'fog',
+          'rainy': 'rain',
+          'pouring': 'heavy_rain',
+          'snowy': 'blizzard' if wind_ms >= 10.0 else 'snow',
+          'snowy-rainy': 'sleet',
+          'hail': 'sleet',
+          'lightning': 'thunder',
+          'lightning-rainy': 'thunder_rain',
+          'windy': 'dust',
+          'windy-variant': 'dust',
+          'exceptional': 'thunder_rain'
+        } %} {% set desc_map = {
+          'clear-night': 'Ясно',
+          'sunny': 'Ясно',
+          'partlycloudy': 'Малооблачно',
+          'cloudy': 'Облачно',
+          'fog': 'Туман',
+          'rainy': 'Дождь',
+          'pouring': 'Ливень',
+          'snowy': 'Метель' if wind_ms >= 10.0 else 'Снег',
+          'snowy-rainy': 'Снег с дождём',
+          'hail': 'Град',
+          'lightning': 'Гроза',
+          'lightning-rainy': 'Дождь с грозой',
+          'windy': 'Ветрено',
+          'windy-variant': 'Ветрено',
+          'exceptional': 'Шторм'
+        } %} {% set deg = state_attr(w, 'wind_bearing') | float(0) %} {% set
+        dirs = ['С', 'СВ', 'В', 'ЮВ', 'Ю', 'ЮЗ', 'З', 'СЗ'] %} {% set dir_ru =
+        dirs[(((deg + 22.5) // 45) | int) % 8] %} {% set press_mm =
+        (state_attr(w, 'pressure') | float(0) * 0.750062) | round(0) | int %} {{
+        {
+          "temp": temp,
+          "feels_like": (feels | float(temp)) | round(0) | int,
+          "hum": state_attr(w, 'humidity') | int(-1),
+          "wind": wind_ms,
+          "wind_dir": dir_ru,
+          "press": press_mm,
+          "icon": icon_map.get(cond, 'unknown'),
+          "desc": desc_map.get(cond, cond),
+          "city": 'Казань'
+        } | to_json }}
+mode: single
