@@ -1,5 +1,5 @@
-alias: Отправка погоды на vtgClock (MQTT)
-description: Публикует текущую погоду в топик vtgClock/weather
+alias: РћС‚РїСЂР°РІРєР° РїРѕРіРѕРґС‹ РЅР° vtgClock (MQTT)
+description: РџСѓР±Р»РёРєСѓРµС‚ С‚РµРєСѓС‰СѓСЋ РїРѕРіРѕРґСѓ РІ С‚РѕРїРёРє vtgClock/weather
 triggers:
   - trigger: state
     entity_id:
@@ -33,23 +33,23 @@ actions:
           'windy-variant': 'dust',
           'exceptional': 'thunder_rain'
         } %} {% set desc_map = {
-          'clear-night': 'Ясно',
-          'sunny': 'Ясно',
-          'partlycloudy': 'Малооблачно',
-          'cloudy': 'Облачно',
-          'fog': 'Туман',
-          'rainy': 'Дождь',
-          'pouring': 'Ливень',
-          'snowy': 'Метель' if wind_ms >= 10.0 else 'Снег',
-          'snowy-rainy': 'Снег с дождём',
-          'hail': 'Град',
-          'lightning': 'Гроза',
-          'lightning-rainy': 'Дождь с грозой',
-          'windy': 'Ветрено',
-          'windy-variant': 'Ветрено',
-          'exceptional': 'Шторм'
+          'clear-night': 'РЇСЃРЅРѕ',
+          'sunny': 'РЇСЃРЅРѕ',
+          'partlycloudy': 'РњР°Р»РѕРѕР±Р»Р°С‡РЅРѕ',
+          'cloudy': 'РћР±Р»Р°С‡РЅРѕ',
+          'fog': 'РўСѓРјР°РЅ',
+          'rainy': 'Р”РѕР¶РґСЊ',
+          'pouring': 'Р›РёРІРµРЅСЊ',
+          'snowy': 'РњРµС‚РµР»СЊ' if wind_ms >= 10.0 else 'РЎРЅРµРі',
+          'snowy-rainy': 'РЎРЅРµРі СЃ РґРѕР¶РґС‘Рј',
+          'hail': 'Р“СЂР°Рґ',
+          'lightning': 'Р“СЂРѕР·Р°',
+          'lightning-rainy': 'Р”РѕР¶РґСЊ СЃ РіСЂРѕР·РѕР№',
+          'windy': 'Р’РµС‚СЂРµРЅРѕ',
+          'windy-variant': 'Р’РµС‚СЂРµРЅРѕ',
+          'exceptional': 'РЁС‚РѕСЂРј'
         } %} {% set deg = state_attr(w, 'wind_bearing') | float(0) %} {% set
-        dirs = ['С', 'СВ', 'В', 'ЮВ', 'Ю', 'ЮЗ', 'З', 'СЗ'] %} {% set dir_ru =
+        dirs = ['РЎ', 'РЎР’', 'Р’', 'Р®Р’', 'Р®', 'Р®Р—', 'Р—', 'РЎР—'] %} {% set dir_ru =
         dirs[(((deg + 22.5) // 45) | int) % 8] %} {% set press_mm =
         (state_attr(w, 'pressure') | float(0) * 0.750062) | round(0) | int %} {{
         {
@@ -61,6 +61,6 @@ actions:
           "press": press_mm,
           "icon": icon_map.get(cond, 'unknown'),
           "desc": desc_map.get(cond, cond),
-          "city": 'Казань'
+          "city": 'РљР°Р·Р°РЅСЊ'
         } | to_json }}
 mode: single
