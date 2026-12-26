@@ -1,0 +1,80 @@
+﻿blueprint:
+  name: vtgClock — Отправка произвольного JSON по MQTT
+  description: >
+    Отправляет пользовательский JSON на выбранные часы vtgClock по любому
+    выбранному событию (триггеру) в Home Assistant.
+  domain: automation
+  source_url: https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://raw.githubusercontent.com/vtgHome/vtgClock/main/yaml/custom.yaml
+  input:
+    custom_triggers:
+      name: Событие запуска (триггеры)
+      description: Выберите одно или несколько событий, при которых будет отправляться JSON
+      selector:
+        trigger:
+    clock_device:
+      name: Устройство vtgClock
+      description: Выберите ваши часы из списка устройств Home Assistant
+      selector:
+        device:
+          integration: mqtt
+          manufacturer: vtgHome
+          model: vtgClockESP32C3
+    mqtt_prefix:
+      name: MQTT-префикс часов
+      description: Префикс топиков из настроек MQTT часов (например, vtgClock или clock)
+      default: "vtgClock"
+      selector:
+        text:
+    subtopic:
+      name: Целевой подтопик
+      description: Выберите set для сообщений/команд или weather для данных погоды
+      default: "set"
+      selector:
+        select:
+          options:
+            - label: "set — сообщения, яркость и команды"
+              value: "set"
+            - label: "weather — данные о погоде"
+              value: "weather"
+          custom_value: true
+    json_payload:
+      name: Данные в формате JSON
+      description: >
+        Введите валидный JSON. Поддерживаются шаблоны Jinja2, например {{ states('sensor.temp') }}.
+      default: >
+        {
+          "message": {
+            "text": "Сработало событие!",
+            "icon": "sun",
+            "ttl": 30,
+            "melody": 0,
+            "color": "rainbow"
+          }
+        }
+      selector:
+        template:
+    retain_flag:
+      name: Сохранять сообщение у брокера (Retain)
+      description: Включайте только для погоды (weather); для уведомлений оставьте выключенным
+      default: false
+      selector:
+        boolean:
+
+mode: queued
+max: 10
+
+triggers: !input custom_triggers
+
+variables:
+  clock_device: !input clock_device
+  mqtt_prefix: !input mqtt_prefix
+  subtopic: !input subtopic
+  json_payload: !input json_payload
+  retain_flag: !input retain_flag
+
+actions:
+  - action: mqtt.publish
+    data:
+      topic: "{{ mqtt_prefix | trim }}/{{ subtopic | trim }}"
+      retain: "{{ retain_flag }}"
+      payload: "{{ json_payload }}"
