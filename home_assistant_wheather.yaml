@@ -1,4 +1,4 @@
-alias: Отправка погоды на vtgClock (MQTT)
+﻿alias: Отправка погоды на vtgClock (MQTT)
 description: Публикует текущую погоду в топик vtgClock/weather
 triggers:
   - trigger: state
