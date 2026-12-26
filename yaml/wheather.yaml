@@ -1,0 +1,136 @@
+﻿blueprint:
+  name: vtgClock — Передача погоды по MQTT
+  description: >
+    Автоматически отправляет текущую погоду из выбранной сущности Home Assistant
+    на часы vtgClock по MQTT в формате JSON.
+  domain: automation
+  source_url: https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://raw.githubusercontent.com/vtgHome/vtgClock/main/yaml/wheather.yaml
+  input:
+    weather_entity:
+      name: Погодная сущность
+      description: Выберите интеграцию погоды (например, weather.forecast_home или Яндекс.Погода)
+      selector:
+        entity:
+          domain: weather
+    mqtt_prefix:
+      name: MQTT-префикс часов
+      description: Префикс топиков, указанный в настройках vtgClock (по умолчанию clock)
+      default: "clock"
+      selector:
+        text:
+    city_name:
+      name: Название города (необязательно)
+      description: Отображается в веб-интерфейсе и журнале часов
+      default: ""
+      selector:
+        text:
+    moon_entity:
+      name: Сущность фазы луны (необязательно)
+      description: Выберите sensor.moon_phase (интеграция Moon), если хотите передавать фазу луны
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input weather_entity
+  - trigger: homeassistant
+    event: start
+
+conditions:
+  - condition: template
+    value_template: >
+      {% set w = states(weather_entity) %}
+      {{ w not in ['unknown', 'unavailable', 'none', ''] }}
+
+variables:
+  weather_entity: !input weather_entity
+  mqtt_prefix: !input mqtt_prefix
+  city_name: !input city_name
+  moon_entity: !input moon_entity
+
+actions:
+  - action: mqtt.publish
+    data:
+      topic: "{{ mqtt_prefix }}/weather"
+      retain: true
+      payload: >
+        {% set state = states(weather_entity) %}
+        {% set temp = state_attr(weather_entity, 'temperature') %}
+        {% set apparent = state_attr(weather_entity, 'apparent_temperature') %}
+        {% set hum = state_attr(weather_entity, 'humidity') %}
+        {% set wind_raw = state_attr(weather_entity, 'wind_speed') %}
+        {% set wind_unit = state_attr(weather_entity, 'wind_speed_unit') | default('m/s', true) %}
+        {% set press_raw = state_attr(weather_entity, 'pressure') %}
+        {% set press_unit = state_attr(weather_entity, 'pressure_unit') | default('hPa', true) %}
+
+        {# Перевод скорости ветра в м/с #}
+        {% if wind_raw is number %}
+          {% if wind_unit in ['km/h', 'км/ч'] %}
+            {% set wind_ms = (wind_raw / 3.6) | round(1) %}
+          {% else %}
+            {% set wind_ms = wind_raw | round(1) %}
+          {% endif %}
+        {% else %}
+          {% set wind_ms = none %}
+        {% endif %}
+
+        {# Перевод давления в мм рт. ст. #}
+        {% if press_raw is number %}
+          {% if press_unit in ['mmHg', 'мм рт. ст.'] %}
+            {% set press_mm = press_raw | round(0) | int %}
+          {% else %}
+            {% set press_mm = (press_raw * 0.750062) | round(0) | int %}
+          {% endif %}
+        {% else %}
+          {% set press_mm = none %}
+        {% endif %}
+
+        {# Маппинг состояния HA в иконки и описания vtgClock #}
+        {% set map = {
+          'sunny':           ('sun',          'Ясно'),
+          'clear-night':     ('sun',          'Ясно'),
+          'partlycloudy':    ('partly',       'Переменная облачность'),
+          'cloudy':          ('cloud',        'Облачно'),
+          'fog':             ('fog',          'Туман'),
+          'rainy':           ('rain',         'Дождь'),
+          'pouring':         ('heavy_rain',   'Ливень'),
+          'snowy':           ('snow',         'Снег'),
+          'snowy-rainy':     ('sleet',        'Мокрый снег'),
+          'hail':            ('sleet',        'Град'),
+          'lightning':       ('thunder',      'Гроза'),
+          'lightning-rainy': ('thunder_rain', 'Дождь с грозой'),
+          'windy':           ('dust',         'Ветрено'),
+          'windy-variant':   ('dust',         'Сильный ветер'),
+          'exceptional':     ('unknown',      'Непогода')
+        } %}
+        {% set mapped = map.get(state, ('unknown', state)) %}
+
+        {% set data = namespace(obj={
+          'temp': temp,
+          'feels_like': (apparent if apparent is number else temp) | round(0) | int,
+          'icon': mapped[0],
+          'desc': mapped[1]
+        }) %}
+
+        {% if hum is number %}
+          {% set data.obj = dict(data.obj, hum=(hum | round(0) | int)) %}
+        {% endif %}
+        {% if wind_ms is not none %}
+          {% set data.obj = dict(data.obj, wind=wind_ms) %}
+        {% endif %}
+        {% if press_mm is not none %}
+          {% set data.obj = dict(data.obj, press=press_mm) %}
+        {% endif %}
+        {% if city_name | length > 0 %}
+          {% set data.obj = dict(data.obj, city=city_name) %}
+        {% endif %}
+        {% if moon_entity | length > 0 and states(moon_entity) not in ['unknown', 'unavailable', 'none', ''] %}
+          {% set data.obj = dict(data.obj, moon=states(moon_entity)) %}
+        {% endif %}
+
+        {{ data.obj | to_json }}
