@@ -1,32 +1,43 @@
 ﻿blueprint:
   name: vtgClock — Передача погоды по MQTT
   description: >
-    Автоматически отправляет текущую погоду из выбранной сущности Home Assistant
-    на часы vtgClock по MQTT в формате JSON.
+    Публикует текущую погоду из Home Assistant в топик <префикс>/weather
+    для выбранных часов vtgClock (vtgHome / vtgClockESP32C3).
   domain: automation
   source_url: https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://raw.githubusercontent.com/vtgHome/vtgClock/main/yaml/wheather.yaml
   input:
+    clock_device:
+      name: Устройство vtgClock
+      description: Выберите ваши часы из списка устройств Home Assistant
+      selector:
+        device:
+          integration: mqtt
+          manufacturer: vtgHome
+          model: vtgClockESP32C3
+    mqtt_prefix:
+      name: MQTT-префикс часов
+      description: >
+        Префикс топиков, указанный в настройках MQTT часов
+        (по умолчанию в прошивке clock, у вас — vtgClock).
+      default: "vtgClock"
+      selector:
+        text:
     weather_entity:
       name: Погодная сущность
-      description: Выберите интеграцию погоды (например, weather.forecast_home или Яндекс.Погода)
+      description: Выберите источник погоды (например, weather.forecast_home_assistant)
+      default: "weather.forecast_home_assistant"
       selector:
         entity:
           domain: weather
-    mqtt_prefix:
-      name: MQTT-префикс часов
-      description: Префикс топиков, указанный в настройках vtgClock (по умолчанию clock)
-      default: "clock"
-      selector:
-        text:
     city_name:
-      name: Название города (необязательно)
+      name: Название города
       description: Отображается в веб-интерфейсе и журнале часов
-      default: ""
+      default: "Казань"
       selector:
         text:
     moon_entity:
       name: Сущность фазы луны (необязательно)
-      description: Выберите sensor.moon_phase (интеграция Moon), если хотите передавать фазу луны
+      description: Выберите sensor.moon_phase, если хотите передавать фазу луны
       default: ""
       selector:
         entity:
@@ -38,99 +49,83 @@ max_exceeded: silent
 triggers:
   - trigger: state
     entity_id: !input weather_entity
+  - trigger: time_pattern
+    minutes: "/15"
   - trigger: homeassistant
     event: start
 
 conditions:
   - condition: template
-    value_template: >
-      {% set w = states(weather_entity) %}
-      {{ w not in ['unknown', 'unavailable', 'none', ''] }}
+    value_template: "{{ states(weather_entity) not in ['unknown', 'unavailable', 'none', ''] }}"
 
 variables:
-  weather_entity: !input weather_entity
+  clock_device: !input clock_device
   mqtt_prefix: !input mqtt_prefix
+  weather_entity: !input weather_entity
   city_name: !input city_name
   moon_entity: !input moon_entity
 
 actions:
   - action: mqtt.publish
     data:
-      topic: "{{ mqtt_prefix }}/weather"
+      topic: "{{ mqtt_prefix | trim }}/weather"
       retain: true
       payload: >
-        {% set state = states(weather_entity) %}
-        {% set temp = state_attr(weather_entity, 'temperature') %}
-        {% set apparent = state_attr(weather_entity, 'apparent_temperature') %}
-        {% set hum = state_attr(weather_entity, 'humidity') %}
-        {% set wind_raw = state_attr(weather_entity, 'wind_speed') %}
-        {% set wind_unit = state_attr(weather_entity, 'wind_speed_unit') | default('m/s', true) %}
-        {% set press_raw = state_attr(weather_entity, 'pressure') %}
-        {% set press_unit = state_attr(weather_entity, 'pressure_unit') | default('hPa', true) %}
-
-        {# Перевод скорости ветра в м/с #}
-        {% if wind_raw is number %}
-          {% if wind_unit in ['km/h', 'км/ч'] %}
-            {% set wind_ms = (wind_raw / 3.6) | round(1) %}
-          {% else %}
-            {% set wind_ms = wind_raw | round(1) %}
-          {% endif %}
-        {% else %}
-          {% set wind_ms = none %}
-        {% endif %}
-
-        {# Перевод давления в мм рт. ст. #}
-        {% if press_raw is number %}
-          {% if press_unit in ['mmHg', 'мм рт. ст.'] %}
-            {% set press_mm = press_raw | round(0) | int %}
-          {% else %}
-            {% set press_mm = (press_raw * 0.750062) | round(0) | int %}
-          {% endif %}
-        {% else %}
-          {% set press_mm = none %}
-        {% endif %}
-
-        {# Маппинг состояния HA в иконки и описания vtgClock #}
-        {% set map = {
-          'sunny':           ('sun',          'Ясно'),
-          'clear-night':     ('sun',          'Ясно'),
-          'partlycloudy':    ('partly',       'Переменная облачность'),
-          'cloudy':          ('cloud',        'Облачно'),
-          'fog':             ('fog',          'Туман'),
-          'rainy':           ('rain',         'Дождь'),
-          'pouring':         ('heavy_rain',   'Ливень'),
-          'snowy':           ('snow',         'Снег'),
-          'snowy-rainy':     ('sleet',        'Мокрый снег'),
-          'hail':            ('sleet',        'Град'),
-          'lightning':       ('thunder',      'Гроза'),
-          'lightning-rainy': ('thunder_rain', 'Дождь с грозой'),
-          'windy':           ('dust',         'Ветрено'),
-          'windy-variant':   ('dust',         'Сильный ветер'),
-          'exceptional':     ('unknown',      'Непогода')
+        {% set w = weather_entity %}
+        {% set cond = states(w) %}
+        {% set temp = state_attr(w, 'temperature') | float(0) %}
+        {% set feels = state_attr(w, 'apparent_temperature') %}
+        {% set wind_ms = (state_attr(w, 'wind_speed') | float(0) / 3.6) | round(1) %}
+        {% set icon_map = {
+          'clear-night': 'sun',
+          'sunny': 'sun',
+          'partlycloudy': 'partly',
+          'cloudy': 'cloud',
+          'fog': 'fog',
+          'rainy': 'rain',
+          'pouring': 'heavy_rain',
+          'snowy': 'blizzard' if wind_ms >= 10.0 else 'snow',
+          'snowy-rainy': 'sleet',
+          'hail': 'sleet',
+          'lightning': 'thunder',
+          'lightning-rainy': 'thunder_rain',
+          'windy': 'dust',
+          'windy-variant': 'dust',
+          'exceptional': 'thunder_rain'
         } %}
-        {% set mapped = map.get(state, ('unknown', state)) %}
-
+        {% set desc_map = {
+          'clear-night': 'Ясно',
+          'sunny': 'Ясно',
+          'partlycloudy': 'Малооблачно',
+          'cloudy': 'Облачно',
+          'fog': 'Туман',
+          'rainy': 'Дождь',
+          'pouring': 'Ливень',
+          'snowy': 'Метель' if wind_ms >= 10.0 else 'Снег',
+          'snowy-rainy': 'Снег с дождём',
+          'hail': 'Град',
+          'lightning': 'Гроза',
+          'lightning-rainy': 'Дождь с грозой',
+          'windy': 'Ветрено',
+          'windy-variant': 'Ветрено',
+          'exceptional': 'Шторм'
+        } %}
+        {% set deg = state_attr(w, 'wind_bearing') | float(0) %}
+        {% set dirs = ['С', 'СВ', 'В', 'ЮВ', 'Ю', 'ЮЗ', 'З', 'СЗ'] %}
+        {% set dir_ru = dirs[(((deg + 22.5) // 45) | int) % 8] %}
+        {% set press_mm = (state_attr(w, 'pressure') | float(0) * 0.750062) | round(0) | int %}
         {% set data = namespace(obj={
-          'temp': temp,
-          'feels_like': (apparent if apparent is number else temp) | round(0) | int,
-          'icon': mapped[0],
-          'desc': mapped[1]
+          "temp": temp,
+          "feels_like": (feels | float(temp)) | round(0) | int,
+          "hum": state_attr(w, 'humidity') | int(-1),
+          "wind": wind_ms,
+          "wind_dir": dir_ru,
+          "press": press_mm,
+          "icon": icon_map.get(cond, 'unknown'),
+          "desc": desc_map.get(cond, cond),
+          "city": city_name
         }) %}
-
-        {% if hum is number %}
-          {% set data.obj = dict(data.obj, hum=(hum | round(0) | int)) %}
-        {% endif %}
-        {% if wind_ms is not none %}
-          {% set data.obj = dict(data.obj, wind=wind_ms) %}
-        {% endif %}
-        {% if press_mm is not none %}
-          {% set data.obj = dict(data.obj, press=press_mm) %}
-        {% endif %}
-        {% if city_name | length > 0 %}
-          {% set data.obj = dict(data.obj, city=city_name) %}
-        {% endif %}
         {% if moon_entity | length > 0 and states(moon_entity) not in ['unknown', 'unavailable', 'none', ''] %}
           {% set data.obj = dict(data.obj, moon=states(moon_entity)) %}
         {% endif %}
-
         {{ data.obj | to_json }}
