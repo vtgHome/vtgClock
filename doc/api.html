@@ -629,7 +629,6 @@
       <div class="brand-logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div>
         <div class="brand-name">vtgClock <span style="color:#67e8f9">API</span></div>
-        <div class="brand-sub">ESP32-C3 · прошивка 2026.12.22</div>
       </div>
     </div>
 
@@ -675,8 +674,6 @@
     </nav>
 
     <div class="side-foot">
-      <span class="pill"><i></i>Актуально для v2026.12.22</span>
-      <span>Собрано на основе <b>vtgClock.ino</b> и предыдущих версий документации.</span>
       <a href="#top">↑ Наверх</a>
     </div>
   </aside>
@@ -725,19 +722,6 @@
         <div class="hero-eyebrow"><i></i>Документация API · прошивка 2026.12.22</div>
         <h1>vtgClock <span class="grad">API</span></h1>
         <p class="hero-lead">Полный справочник разработчика по HTTP REST, MQTT, автопоиску в локальной сети, OTA-обновлению и подключению климатического датчика по I²C. С готовыми примерами для Home Assistant, Python, JavaScript, Node-RED и cURL.</p>
-        <div class="hero-chips">
-          <span>ESP32-C3</span>
-          <span>матрица 32×8 WS2812B</span>
-          <span>HTTP :80</span>
-          <span>MQTT :1883</span>
-          <span>UDP / mDNS :4210</span>
-        </div>
-        <div class="hero-stats">
-          <div><b>17</b><span>API-маршрутов</span></div>
-          <div><b>78</b><span>команд управления</span></div>
-          <div><b>8</b><span>экранов в ротации</span></div>
-          <div><b>13</b><span>эффектов перехода</span></div>
-        </div>
       </div>
     </header>
 
@@ -751,7 +735,7 @@
       </div>
 
       <div class="card">
-        <p><strong>vtgClock</strong> — настольные часы на микроконтроллере <strong>ESP32-C3</strong> со светодиодной матрицей <strong>32×8</strong> (256 адресных светодиодов WS2812B), зуммером, фоторезистором и разъёмом для внешнего климатического датчика I²C. Прошивка поднимает собственный веб-сервер (Mongoose) на порту <code>80</code>, MQTT-клиент и сервисы автопоиска в локальной сети, поэтому часы легко встраиваются в Home Assistant, Node-RED, MajorDoMo, мобильные приложения и собственные скрипты.</p>
+        <p><strong>vtgClock</strong> — настольные часы на микроконтроллере <strong>ESP32-C3</strong> со светодиодной матрицей <strong>32×8</strong> (256 адресных светодиодов WS2812B), зуммером, фоторезистором и разъёмом для внешнего климатического датчика I²C. MQTT-клиент и сервисы автопоиска в локальной сети, поэтому часы легко встраиваются в Home Assistant, Node-RED, MajorDoMo, мобильные приложения и собственные скрипты.</p>
         <div class="grid grid-3" style="margin-top:16px">
           <div class="tile green">
             <div class="t-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M8 3v4M16 3v4M4 11h16"/></svg></div>
@@ -797,13 +781,6 @@
           </ul>
           <p style="font-size:12.8px;color:var(--muted);margin-bottom:0">Изменения сохраняются в NVS автоматически (с задержкой ~1 с).</p>
         </div>
-      </div>
-
-      <div class="grid grid-4">
-        <div class="tile"><span class="t-tag">Актуально на</span><h4>v2026.12.22</h4><p>Версия прошивки в <code>vtgClock.ino</code>. В документе учтены все изменения относительно версий 2026.12.5 и 2026.12.19.</p></div>
-        <div class="tile"><span class="t-tag">Авторизация</span><h4>Нет (LAN)</h4><p>HTTP API и MQTT не требуют пароля на уровне запросов. Не публикуйте порт 80 в интернет — используйте VPN или обратный прокси с авторизацией.</p></div>
-        <div class="tile"><span class="t-tag">Формат ответа</span><h4>JSON / ok</h4><p>GET-эндпоинты возвращают JSON (UTF-8). Команды и сохранение отвечают текстом <code>ok</code>, ошибки — <code>400</code> или <code>409</code>.</p></div>
-        <div class="tile"><span class="t-tag">Часы и датчики</span><h4>NTP · I²C</h4><p>Синхронизация времени по NTP, часовой пояс в часах/минутах, климатический датчик BME280 / BMP280 / AHT20+BMP280 / автоопределение.</p></div>
       </div>
     </section>
 
@@ -866,42 +843,6 @@ curl -s -X POST "$CLOCK/api/message" \
           <h2 class="sec-title"><span class="bar"></span><span class="num">03</span>Аппаратная часть и подключение датчика</h2>
           <p class="sec-sub">Распиновка ESP32-C3, разъём TRRS 3.5 мм для датчика I²C и поддерживаемые сенсоры.</p>
         </div>
-      </div>
-
-      <div class="pin-grid">
-        <div class="pin-card">
-          <span class="gpio">GPIO 3</span>
-          <h4>Матрица WS2812B (DIN)</h4>
-          <p>256 светодиодов 32×8. Рекомендуется резистор 330–470 Ом в линию данных и отдельное питание 5 В.</p>
-        </div>
-        <div class="pin-card">
-          <span class="gpio">GPIO 1</span>
-          <h4>Фоторезистор (LDR)</h4>
-          <p>Аналоговый вход ADC1_CH1. Делитель 3.3 В — LDR — GPIO1 — 10 кОм — GND. Диапазон АЦП 200…3800.</p>
-        </div>
-        <div class="pin-card">
-          <span class="gpio">GPIO 4</span>
-          <h4>Зуммер (Buzzer)</h4>
-          <p>Пассивный пьезоизлучатель, ШИМ (LEDC, 10 бит). Проигрывание мелодий RTTTL и сигналов будильника.</p>
-        </div>
-        <div class="pin-card">
-          <span class="gpio">GPIO 5 / GPIO 6</span>
-          <h4>Шина I²C (датчик)</h4>
-          <p><code>GPIO 5</code> — SDA, <code>GPIO 6</code> — SCL. Подтяжка 4.7 кОм обычно установлена на модуле датчика.</p>
-        </div>
-      </div>
-
-      <div class="table-wrap nolimit">
-        <table>
-          <thead><tr><th>Компонент</th><th>Пин ESP32-C3</th><th>Константа в прошивке</th><th>Примечание</th></tr></thead>
-          <tbody>
-            <tr><td>Светодиодная матрица 32×8</td><td><code>GPIO 3</code></td><td><code>MATRIX_PIN</code></td><td>Адресная лента WS2812B, 256 LED</td></tr>
-            <tr><td>Датчик освещённости (LDR)</td><td><code>GPIO 1</code></td><td><code>LDR_PIN</code></td><td>Аналоговый вход, сглаживание и множитель <code>LDR_MULTIPLIER</code></td></tr>
-            <tr><td>Зуммер</td><td><code>GPIO 4</code></td><td><code>BUZZER_PIN</code></td><td>Пассивный пьезоизлучатель (PWM)</td></tr>
-            <tr><td>I²C SDA (данные датчика)</td><td><code>GPIO 5</code></td><td><code>I2C_SDA_PIN</code></td><td>Контакт <strong>Ring 1</strong> разъёма TRRS</td></tr>
-            <tr><td>I²C SCL (тактирование)</td><td><code>GPIO 6</code></td><td><code>I2C_SCL_PIN</code></td><td>Контакт <strong>Ring 2</strong> разъёма TRRS</td></tr>
-          </tbody>
-        </table>
       </div>
 
       <div class="card" id="trrs">
@@ -1003,24 +944,6 @@ curl -s -X POST "$CLOCK/api/message" \
             <div class="pl"><i style="background:#111827;color:#111827"></i><b>Sleeve</b><span class="arrow">→</span><b>GND</b><span>общий провод</span></div>
           </div>
         </div>
-
-        <div class="table-wrap nolimit">
-          <table>
-            <thead><tr><th>Контакт штекера</th><th>Цепь</th><th>Пин ESP32-C3</th><th>Назначение</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Tip</strong> (кончик)</td><td><code>+5V</code></td><td>питание 5 В</td><td>Питание модуля датчика</td></tr>
-              <tr><td><strong>Ring 1</strong> (первое кольцо)</td><td><code>SDA</code></td><td><code>GPIO 5</code></td><td>Линия данных I²C</td></tr>
-              <tr><td><strong>Ring 2</strong> (второе кольцо)</td><td><code>SCL</code></td><td><code>GPIO 6</code></td><td>Линия тактирования I²C</td></tr>
-              <tr><td><strong>Sleeve</strong> (гильза)</td><td><code>GND</code></td><td><code>GND</code></td><td>Общий провод</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="table-note">Распиновка соответствует файлу <code>trrs_i2c_pinout-v3.svg</code> и константам <code>I2C_SDA_PIN = 5</code>, <code>I2C_SCL_PIN = 6</code> в прошивке.</div>
-
-        <div class="callout warn">
-          <span class="ci">!</span>
-          <div><strong>Электрика:</strong> сигнальные линии SDA/SCL подключены к GPIO 5 и GPIO 6 (логика 3,3 В); подтягивающие резисторы 4,7 кОм обычно уже есть на плате модуля датчика. Убедитесь, что уровни на SDA/SCL не превышают 3,3 В. При первом подключении проверьте полярность и отсутствие короткого замыкания между контактами TRRS.</div>
-        </div>
       </div>
 
       <h3 id="sensors"><span class="h-ico">◈</span>Поддерживаемые датчики I²C</h3>
@@ -1053,7 +976,7 @@ curl -s -X POST "$CLOCK/api/message" \
 
       <div class="callout danger">
         <span class="ci">⚡</span>
-        <div><strong>Питание матрицы:</strong> 256 светодиодов на максимальной яркости белого цвета потребляют до 12–15 А. В прошивке яркость по умолчанию ограничена значением <code>15</code> из <code>255</code> (примерно 300–500 мА). Не поднимайте <code>MAX_BRIGHTNESS</code> выше 60–80 при питании от USB-порта компьютера — используйте отдельный блок питания 5 В с запасом по току.</div>
+        <div><strong>Питание матрицы:</strong> 256 светодиодов на максимальной яркости белого цвета потребляют до 12–15 А. Не поднимайте <code>MAX_BRIGHTNESS</code> выше 60–80 при питании от USB-порта компьютера — используйте отдельный блок питания 5 В с запасом по току.</div>
       </div>
     </section>
 
@@ -1237,10 +1160,6 @@ curl -s -X POST "$CLOCK/api/message" \
 
 <pre data-lang="bash"><code>curl -s http://192.168.1.50/api/status | jq '{fw_version, ip, brightness, current_face, sensor_ok}'</code></pre>
 
-        <div class="callout warn">
-          <span class="ci">!</span>
-          <div><strong>Безопасность:</strong> ответ содержит сохранённые значения <code>weather_key</code>, <code>weather_fb_key</code> и <code>mqtt_user</code>. Не открывайте API в интернет без дополнительной авторизации (VPN, reverse proxy).</div>
-        </div>
       </article>
 
       <!-- ===== /api/time ===== -->
@@ -1331,7 +1250,6 @@ curl -s "http://192.168.1.50/api/time" | jq '.ts + .tz_min*60 | strftime("%Y-%m-
               <tr><td><code>press</code> / <code>pressure_mm</code></td><td>int</td><td><span class="opt">нет</span></td><td>Атмосферное давление, мм рт. ст.</td></tr>
               <tr><td><code>icon</code> / <code>icon_type</code></td><td>string | int</td><td><span class="opt">нет</span></td><td>Имя или числовой ID иконки погоды (см. <a href="#icons">справочник иконок</a>). Строкой принимаются также числа <code>"1"…"12"</code></td></tr>
               <tr><td><code>desc</code></td><td>string</td><td><span class="opt">нет</span></td><td>Текстовое описание погоды на русском для бегущей строки</td></tr>
-              <tr><td><code>city</code></td><td>string</td><td><span class="opt">нет</span></td><td>Название города</td></tr>
               <tr><td><code>moon</code></td><td>string | int | float</td><td><span class="opt">нет</span></td><td>Фаза луны: строка Home Assistant (<code>"full_moon"</code>, <code>"waxing_crescent"</code>…), индекс кадра <code>0…9</code> или дробная фаза <code>0.0…1.0</code></td></tr>
             </tbody>
           </table>
@@ -1345,12 +1263,11 @@ curl -s "http://192.168.1.50/api/time" | jq '.ts + .tz_min*60 | strftime("%Y-%m-
   "press": 756,
   "icon": "snow",
   "desc": "Снегопад",
-  "city": "Казань",
   "moon": "waxing_gibbous"
 }</code></pre>
 <pre data-lang="bash"><code>curl -s -X POST http://192.168.1.50/api/weather \
   -H "Content-Type: application/json; charset=utf-8" \
-  -d '{"temp":-6.5,"hum":85,"wind":4.2,"press":756,"icon":"snow","desc":"Снегопад","city":"Казань","moon":"waxing_gibbous"}'</code></pre>
+  -d '{"temp":-6.5,"hum":85,"wind":4.2,"press":756,"icon":"snow","desc":"Снегопад","moon":"waxing_gibbous"}'</code></pre>
         <div class="callout info">
           <span class="ci">i</span>
           <div>Чтобы часы не перезаписывали принятые данные собственным провайдером, выберите источник <strong>«Внешняя система (HTTP / MQTT)»</strong> командой <code>WEATHER_PROV:5</code>. Дополнительно можно указать резервный сервис (<code>WEATHER_FB_PROV</code>): он включается, если внешние данные не поступали дольше двух интервалов обновления.</div>
@@ -1361,7 +1278,7 @@ curl -s "http://192.168.1.50/api/time" | jq '.ts + .tz_min*60 | strftime("%Y-%m-
       <article class="card ep" id="api-weather-set">
         <div class="ep-head">
           <span class="badge b-get">GET</span>
-          <span class="ep-path">/api/weather/set<span class="q">?temp=-5&amp;hum=80&amp;wind=3.5&amp;press=750&amp;icon=snow&amp;desc=Снег&amp;city=Казань</span></span>
+          <span class="ep-path">/api/weather/set<span class="q">?temp=25.5&amp;hum=80&amp;wind=3.5&amp;press=750&amp;icon=sun&amp;desc=Ясно&amp;city=Казань</span></span>
         </div>
         <p class="ep-desc">Упрощённая передача внешней погоды GET-параметрами — удобно для кнопок, макросов и систем, не умеющих отправлять JSON-тело. Ответ — <code>ok</code>; если параметр <code>temp</code> отсутствует или пуст — <code>400 Missing temp</code>.</p>
         <div class="table-wrap nolimit">
@@ -1417,7 +1334,7 @@ curl -s "http://192.168.1.50/api/time" | jq '.ts + .tz_min*60 | strftime("%Y-%m-
             <thead><tr><th>Поле</th><th>Тип</th><th>По умолчанию</th><th>Описание</th></tr></thead>
             <tbody>
               <tr><td><code>text</code></td><td>string</td><td><code>""</code></td><td>Текст сообщения, до 100 символов (лишнее обрезается, пробелы по краям удаляются)</td></tr>
-              <tr><td><code>icon</code></td><td>string | array</td><td>—</td><td>Имя стандартной иконки погоды (<code>"sun"</code>, <code>"partly"</code>, <code>"cloud"</code>, <code>"fog"</code>, <code>"rain"</code>, <code>"snow"</code>, <code>"thunder"</code>, <code>"dust"</code>, <code>"thunder_rain"</code>, <code>"sleet"</code>, <code>"heavy_rain"</code>, <code>"blizzard"</code> и их синонимы), один кадр 8×8 или массив до 32 кадров <code>[кадр][8][8]</code> в формате <code>"#RRGGBB"</code> / <code>0xRRGGBB</code>. Иконка занимает левые 8 пикселей матрицы</td></tr>
+              <tr><td><code>icon</code></td><td>string | array</td><td>—</td><td>Имя стандартной иконки погоды (<code>"sun"</code>, <code>"partly"</code>, <code>"cloud"</code>, <code>"fog"</code>, <code>"rain"</code>, <code>"snow"</code>, <code>"thunder"</code>, <code>"dust"</code>, <code>"thunder_rain"</code>, <code>"sleet"</code>, <code>"heavy_rain"</code>, <code>"blizzard"</code> и их синонимы), один кадр 8×8 или массив до 32 кадров <code>[кадр][8][8]</code> в формате <code>"#RRGGBB"</code> / <code>0xRRGGBB</code>. Иконка занимает левые 8 пикселей матрицы; если иконка не задана (или все её пиксели нулевые), текст использует всю ширину экрана</td></tr>
               <tr><td><code>frame_ms</code></td><td>int</td><td><code>200</code></td><td>Длительность кадра анимации иконки, мс (<code>50…2000</code>)</td></tr>
               <tr><td><code>color</code></td><td>string | int</td><td><code>"#E8E8D0"</code></td><td>Цвет текста: <code>"#RRGGBB"</code> или число <code>0xRRGGBB</code>; <code>"dynamic"</code> — плавная смена оттенка всего текста; <code>"rainbow"</code> — радужный градиент по ширине строки</td></tr>
               <tr><td><code>color_speed</code></td><td>int</td><td><code>3</code></td><td>Скорость смены оттенка для <code>dynamic</code>/<code>rainbow</code> (<code>0…20</code>; <code>0</code> — градиент неподвижен)</td></tr>
@@ -1634,7 +1551,7 @@ Invoke-RestMethod -Method Post -Uri "http://192.168.1.50/api/batch" -Body $body 
           <span class="badge b-sys">OTA</span>
           <span class="ep-path">Обновление прошивки по воздуху</span>
         </div>
-        <p class="ep-desc">Прошивка поддерживает три способа обновления: удалённое OTA из GitHub-репозитория (манифест <code>version.json</code> + файл <code>.bin</code>), локальную загрузку бинарника через HTTP и ArduinoOTA из Arduino IDE. Во время обновления матрица очищается, мелодии останавливаются, MQTT отключается.</p>
+        <p class="ep-desc">Прошивка поддерживает три способа обновления: удалённое OTA из GitHub-репозитория (манифест <code>version.json</code> + файл <code>.bin</code>), локальную загрузку бинарника через HTTP. Во время обновления матрица очищается, мелодии останавливаются, MQTT отключается.</p>
 
         <div class="ep-head" style="margin-top:16px">
           <span class="badge b-get">GET</span>
@@ -1692,11 +1609,7 @@ watch -n 1 'curl -s http://192.168.1.50/api/ota/progress'</code></pre>
 <pre data-lang="bash"><code># Экспорт бинарника: Arduino IDE → Скетч → Экспорт бинарного файла (Ctrl+Alt+S)
 curl -s -X POST http://192.168.1.50/api/ota/update \
   -H "Content-Type: application/octet-stream" \
-  --data-binary @vtgClock.ino.bin</code></pre>
-        <div class="callout tip">
-          <span class="ci">✓</span>
-          <div><strong>ArduinoOTA:</strong> в меню Arduino IDE выберите сетевой порт <code>vtgClock at 192.168.1.50</code> и нажмите «Загрузка». Пароль по умолчанию — <code>admin</code> (константа <code>OTA_PASSWORD</code>). В режиме точки доступа <code>AP</code> ArduinoOTA не запускается. В настройках платы должна быть выбрана схема разделов с поддержкой OTA.</div>
-        </div>
+  --data-binary @vtgClock.bin</code></pre>
       </article>
     </section>
 
@@ -2792,7 +2705,7 @@ curl -s "$CLOCK/api?command=MELODY_PLAY:2"
 # OTA: сначала проверить манифест, затем загрузить .bin (сырое тело, НЕ multipart!)
 curl -s "$CLOCK/api/ota/check" | jq .
 curl -s -X POST "$CLOCK/api/ota/update" -H "Content-Type: application/octet-stream" \
-  --data-binary @vtgClock.ino.bin</code></pre>
+  --data-binary @vtgClock.bin</code></pre>
           <p style="font-size:12.8px;color:var(--muted);margin-bottom:0">Для запуска удалённого OTA из GitHub: <code>curl -s "$CLOCK/api/ota/remote"</code>, затем опрос <code>curl -s "$CLOCK/api/ota/progress"</code>.</p>
         </div>
       </div>
@@ -2967,18 +2880,6 @@ Invoke-RestMethod -Method Post -Uri "$clock/api/message" -Body $bytes -ContentTy
         </div>
       </div>
     </section>
-
-    <!-- ===== FOOTER ===== -->
-    <footer class="foot">
-      <div>
-        <b>vtgClock API</b> · справочник разработчика · прошивка <b>2026.12.22</b><br>
-        Источник истины: <code>vtgClock.ino</code>. Учтены изменения относительно версий 2026.12.5 и 2026.12.19.
-      </div>
-      <div style="text-align:right">
-        ESP32-C3 · матрица 32×8 WS2812B · HTTP :80 · MQTT :1883 · UDP/mDNS :4210<br>
-        <a href="#top">↑ Вернуться к началу</a>
-      </div>
-    </footer>
   </main>
 </div>
 
